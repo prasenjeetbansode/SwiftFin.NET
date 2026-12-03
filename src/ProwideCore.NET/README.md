@@ -1,8 +1,8 @@
 # SwiftFin.NET
 
-A high-performance, native C# .NET library for SWIFT FIN (ISO 15022) MT financial messaging, supporting both **.NET Framework** (`netstandard2.0`) and **.NET Core / .NET 8+** (`net8.0`).
+A C# library for SWIFT FIN (ISO 15022) MT financial messaging, targeting **.NET Standard 2.0** and **.NET 8**.
 
-Reverse-engineered and faithfully ported from the industry-standard [Prowide Core](https://github.com/prowide/prowide-core) Java framework.
+An independent .NET implementation reverse-engineered from the open-source [Prowide Core](https://github.com/prowide/prowide-core) Java framework.
 
 ---
 
