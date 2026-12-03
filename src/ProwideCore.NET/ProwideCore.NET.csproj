@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
+    <!-- NuGet Package Metadata -->
+    <PackageId>SwiftFin.NET</PackageId>
+    <Version>10.3.3</Version>
+    <Authors>ProwideCore.NET Contributors</Authors>
+    <Company>Prowide</Company>
+    <Title>SwiftFin.NET - SWIFT FIN MT Messaging Library</Title>
+    <Description>C# library for parsing, modeling, building, and serializing SWIFT FIN (ISO 15022) MT messages. Includes FIN blocks 1-5, typed MT103/MT202/MT940/MT950 models, RJE/PPC readers and writers, BIC/IBAN utilities, and JSON conversion. Targets .NET Standard 2.0 and .NET 8.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/prowide/prowide-core</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/prowide/prowide-core</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>swift;swiftfin;mt103;mt202;mt940;fin;iso15022;banking;financial-messages;rje;payments</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="IndexRange" Version="1.0.3" />
+  </ItemGroup>
+
+</Project>
