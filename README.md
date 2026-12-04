@@ -12,14 +12,14 @@ dotnet test ProwideCore.NET.slnx
 
 ## Release
 
-The GitHub Actions release workflow runs when a `v*` tag is pushed. Add a repository Actions secret named `NUGET_API_KEY` containing a NuGet.org key with package push permission, then push a version tag:
+The GitHub Actions release workflow runs when a `v*` tag is pushed. If that version is not already on NuGet.org, add a repository Actions secret named `NUGET_API_KEY` containing a NuGet.org key with package push permission.
 
 ```powershell
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The workflow tests the solution, packs the library using the tag as its version, publishes the package and symbols to NuGet.org, and creates a GitHub Release with both package files. Existing NuGet versions are skipped.
+The workflow tests the solution, packs the library using the tag as its version, publishes new package versions and symbols to NuGet.org, and creates a GitHub Release with both package files. If the NuGet version already exists, its upload is skipped and the GitHub Release is still created.
 
 ## License
 

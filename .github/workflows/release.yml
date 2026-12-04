@@ -46,15 +46,30 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: dotnet pack src/ProwideCore.NET/ProwideCore.NET.csproj --configuration Release --no-restore --output artifacts -p:Version="$VERSION"
 
-      - name: Publish to NuGet.org
+      - name: Check NuGet publication status
+        id: nuget
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
           VERSION: ${{ steps.version.outputs.value }}
         run: |
-          if [[ -z "$NUGET_API_KEY" ]]; then
-            echo "Add the NUGET_API_KEY repository secret before releasing." >&2
-            exit 1
+          if curl --fail --silent https://api.nuget.org/v3-flatcontainer/swiftfin.net/index.json \
+            | jq -e --arg version "$VERSION" '.versions | index($version) != null' >/dev/null; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "SwiftFin.NET ${VERSION} is already on NuGet.org; skipping upload."
+          else
+            if [[ -z "$NUGET_API_KEY" ]]; then
+              echo "NUGET_API_KEY is required to publish a new NuGet version." >&2
+              exit 1
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Publish to NuGet.org
+        if: steps.nuget.outputs.publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
           dotnet nuget push "artifacts/SwiftFin.NET.${VERSION}.nupkg" \
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
