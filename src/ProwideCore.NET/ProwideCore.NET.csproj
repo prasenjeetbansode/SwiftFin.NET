@@ -9,7 +9,7 @@
 
     <!-- NuGet Package Metadata -->
     <PackageId>SwiftFin.NET</PackageId>
-    <Version>10.3.3</Version>
+    <Version>1.0.0</Version>
     <Authors>Prasenjeet P. Bansode</Authors>
     <Title>SwiftFin.NET - SWIFT FIN MT Messaging Library</Title>
     <Description>C# library for parsing, modeling, building, and serializing SWIFT FIN (ISO 15022) MT messages. Includes FIN blocks 1-5, typed MT103/MT202/MT940/MT950 models, RJE/PPC readers and writers, BIC/IBAN utilities, and JSON conversion. Targets .NET Standard 2.0 and .NET 8.</Description>
