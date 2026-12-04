@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Read and validate release version
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tags must use vMAJOR.MINOR.PATCH (optionally with prerelease/build metadata)." >&2
+            exit 1
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore ProwideCore.NET.slnx
+
+      - name: Test
+        run: dotnet test ProwideCore.NET.slnx --configuration Release --no-restore
+
+      - name: Pack
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: dotnet pack src/ProwideCore.NET/ProwideCore.NET.csproj --configuration Release --no-restore --output artifacts -p:Version="$VERSION"
+
+      - name: Publish to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "Add the NUGET_API_KEY repository secret before releasing." >&2
+            exit 1
+          fi
+          dotnet nuget push "artifacts/SwiftFin.NET.${VERSION}.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate \
+            --symbol-source https://api.nuget.org/v3/index.json \
+            --symbol-api-key "$NUGET_API_KEY"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "artifacts/SwiftFin.NET.${VERSION}.nupkg" \
+            "artifacts/SwiftFin.NET.${VERSION}.snupkg" \
+            --title "SwiftFin.NET ${VERSION}" \
+            --generate-notes
